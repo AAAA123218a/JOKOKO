@@ -1,12 +1,15 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+local SoundService = game:GetService("SoundService")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
 local GUI_NAME = "PhantomRig_DuoStoryMenu"
 local STORY_DURATION = 56
-local STUD_SCALE = 2.6
+local STUD_SCALE = 2.5
 
 local function safeParentGui(gui)
 	local ok = pcall(function()
@@ -40,6 +43,7 @@ local State = {
 	Actor2Name = "Builderman",
 	Actor1IsSelf = false,
 	CinematicCam = true,
+	HideMenusOnPlay = true,
 	Speed = 1.00,
 	Scale = 1.00,
 	Transparency = 0.00,
@@ -47,116 +51,237 @@ local State = {
 }
 
 local ACTOR1_KFS = {
-{0,0,-1.65,0,0,1.571,0,0,0,0.02,0,0,0.04,0.06,0,0.16,0.04,0.06,0,0.18,0,0.04,0,0,0.04,0},
-{1.6,0,-1.6,0,0,1.571,0.06,0,0,-0.04,0.08,0,0.15,0.06,0,0.3,0.65,0.25,0,0.95,0,0.04,0,0,0.04,0},
-{3,0,-1.58,0,0,1.571,0.04,0,0,0.08,-0.1,0,0.45,0.06,0,0.85,0.85,0.42,0,0.75,0,0.04,0,0,0.04,0},
-{4.5,0,-1.62,0,0,1.571,0.02,0,0,0.12,0,0,0.12,0.06,0,0.45,0.12,0.08,0,0.45,0,0.04,0,0,0.04,0},
-{6.2,0,-1.64,0,0,1.571,0.04,0,0,-0.05,0,0.08,0.25,0.06,0,0.9,0.15,0.06,0,0.85,0,0.04,0,0,0.04,0},
-{7.8,0,-1.6,0,0,1.571,0.05,0,0,0.16,0,0,0.2,0.06,0,0.4,0.52,0.2,0,0.95,0,0.04,0,0,0.04,0},
-{9.5,0,-1.55,0,0,1.571,0.08,0,0,-0.06,-0.08,0,0.5,0.06,0,0.85,0.95,0.15,0,0.35,0,0.04,0,0,0.04,0},
-{11.4,0,-1.58,0,0.03,1.571,-0.05,0,0,-0.14,0,0,0.45,0.35,0,1,0.45,0.35,0,1,0,0.04,0,0,0.04,0},
-{13,0,-1.55,0,0,1.571,0.03,0,0,0.02,0,-0.1,0.15,0.06,0,0.35,0.35,0.06,0,0.8,0,0.04,0,0,0.04,0},
-{14.3,0,-1.42,0,0,1.571,0.08,0,0,0,-0.12,0,0.6,0.38,0,0.75,0.75,0.45,0,0.8,0,0.04,0,0,0.04,0},
-{15.8,0,-1.3,0,0,1.571,0.1,0,0,0,0.25,0,0.72,0.45,0,0.65,0.92,0.55,0,0.6,0,0.04,0,0,0.04,0},
-{17.2,1,-1.12,0,0,1.571,0.14,-0.22,0,-0.04,0,0,0.35,0.06,0,0.9,1.48,0.08,0,0.1,0,0.04,0,0,0.04,0},
-{18.8,0,-1,0,0,1.571,0.1,0.18,0,0,-0.2,0,1.25,0.06,0,0.2,1.15,0.3,0,0.5,0,0.04,0,0,0.04,0},
-{20.4,0,-0.82,0,0,1.571,0.14,0,0,0.05,0,0,0.95,0.06,0,0.8,1.35,0.2,0,0.3,0,0.04,0,0,0.04,0},
-{21.8,1,-0.85,0,0,1.571,-0.08,0,0,-0.12,0,0,0.5,0.06,0,0.6,0.85,0.5,0,0.4,0,0.04,0,0,0.04,0},
-{22.8,1,-1.48,0,0,1.571,-0.18,0,0,-0.1,0,0,0.4,0.55,0,0.7,0.4,0.55,0,0.7,0.25,0.04,0,-0.2,0.04,0},
-{24.4,0,-1.35,0,-0.06,1.25,0.16,-0.35,0,0,0,0,1.15,0.06,0,1.55,0.98,0.06,0,1.65,0.32,0.04,0.22,-0.28,0.04,0.22},
-{25.8,0,-1.18,0,-0.08,1.28,0.18,-0.38,0,0,0,0,1.2,0.06,0,1.58,1.05,0.06,0,1.68,0.34,0.04,0.25,-0.3,0.04,0.25},
-{26.5,1,-0.72,0,-0.05,1.42,0.22,-0.48,0,0,0,0,1.65,0.06,0,0.08,1,0.06,0,1.7,0.38,0.04,0.25,-0.32,0.04,0.15},
-{27.3,1,-0.62,0,-0.06,1.48,0.25,0.52,0,0,0,0,1.05,0.06,0,1.65,1.72,0.06,0,0.06,0.35,0.04,0.22,-0.3,0.04,0.2},
-{28.2,0,-0.82,0,-0.08,1.32,0.16,-0.2,0,0,0,0,1.18,0.06,0,1.6,1.1,0.06,0,1.65,0.3,0.04,0.24,-0.25,0.04,0.24},
-{29.4,1,-0.75,0,-0.44,1.38,0.45,-0.3,0,0.25,0,0,1.2,0.06,0,1.7,1.15,0.06,0,1.7,0.72,0.04,0.95,0.45,0.04,0.85},
-{30.5,0,-0.78,0,-0.08,1.35,0.18,-0.35,0,0,0,0,1.15,0.06,0,1.58,1.05,0.06,0,1.65,0.3,0.04,0.2,-0.25,0.04,0.2},
-{31.4,1,-0.58,0,-0.14,1.45,0.26,-0.58,0,0,0,0,1.35,0.42,-0.65,0.9,1.05,0.06,0,1.68,0.42,0.04,0.3,-0.3,0.04,0.2},
-{32.3,1,-0.5,0,-0.06,1.52,0.22,0.55,0,0,0,0,1.05,0.06,0,1.65,1.7,0.06,0,0.08,0.35,0.04,0.22,-0.3,0.04,0.18},
-{33.4,0,-0.92,0,-0.06,1.32,0.15,-0.25,0,0,0,0,1.18,0.06,0,1.55,1.05,0.06,0,1.65,0.3,0.04,0.2,-0.25,0.04,0.2},
-{34.7,1,-0.95,0,-0.08,1.35,0.18,0,0,0,0,0,1.4,0.15,0,1.65,1.4,0.15,0,1.65,0.3,0.04,0.25,-0.25,0.04,0.25},
-{35.8,1,-1.55,0,-0.04,1.45,-0.26,0.42,0,-0.22,0.35,0,0.7,0.55,0,0.9,0.5,0.45,0,0.8,0.38,0.04,0.2,-0.4,0.04,0.35},
-{37,0,-1.35,0,-0.08,1.3,0.2,-0.35,0,0,0,0,1.2,0.06,0,1.55,1.1,0.06,0,1.6,0.35,0.04,0.25,-0.25,0.04,0.25},
-{38,1,-0.64,0,-0.06,1.45,0.22,-0.45,0,0,0,0,1.62,0.06,0,0.12,0.95,0.06,0,1.65,0.35,0.04,0.22,-0.3,0.04,0.2},
-{38.8,1,-0.64,0,-0.08,1.45,0.16,0.35,0,0,-0.22,0,1.25,0.06,0,1.65,1.35,0.06,0,1.65,0,0.04,0,0,0.04,0},
-{39.6,1,-0.62,0,-0.06,1.48,0.25,0.5,0,0,0,0,1,0.06,0,1.65,1.68,0.06,0,0.1,0,0.04,0,0,0.04,0},
-{40.5,0,-0.78,0,-0.08,1.35,0.18,-0.25,0,0,0,0,1.15,0.06,0,1.55,1.1,0.06,0,1.6,0,0.04,0,0,0.04,0},
-{41.6,1,-0.82,0,0.04,1.15,-0.22,-0.55,-0.18,0,0,0,0.95,0.06,0,1.45,0.65,0.45,0,1.2,-0.1,0.04,0.12,1.45,0.32,0.08},
-{42.7,1,-0.95,0,-0.08,1.35,0.16,0,0,0,0,0,1.38,0.12,0,1.68,1.38,0.12,0,1.68,0.35,0.04,0.25,-0.25,0.04,0.25},
-{43.8,0,-1.12,0,-0.1,1.38,0.2,-0.3,0,0,0,0,1.2,0.06,0,1.55,1,0.06,0,1.6,0.32,0.04,0.22,-0.25,0.04,0.22},
-{44.7,0,-0.85,0,-0.24,1.45,0.32,0.55,0,0,0,0,1.25,0.06,0,1.5,-0.35,0.25,0,1.15,0.55,0.04,0.65,-0.25,0.04,0.55},
-{45.4,1,-0.52,0,0.16,1.52,-0.16,-0.68,0,-0.12,0,0,0.75,0.06,0,1.5,2.38,0.12,0,0.72,0.25,0.04,0.1,-0.35,0.04,0.1},
-{47,0,-0.68,0,-0.04,1.45,0.14,-0.25,0,0,0,0,1.05,0.06,0,1.5,1.25,0.06,0,1.45,0.28,0.04,0.18,-0.22,0.04,0.18},
-{48.5,0,-0.88,0,0,1.571,0.08,0,0,0.08,0,0,0.38,0.06,0,0.8,0.45,0.06,0,0.85,0.12,0.04,0,-0.12,0.04,0},
-{51,0,-1.25,0,0,1.571,0.03,0,0,0.02,0,0,0.16,0.06,0,0.3,0.22,0.18,0,0.35,0,0.04,0,0,0.04,0},
-{53.6,0,-1.56,0,0,1.571,0.01,0,0,0,0,0,0.08,0.06,0,0.2,0.08,0.08,0,0.2,0,0.04,0,0,0.04,0},
-{56,0,-1.65,0,0,1.571,0,0,0,0.02,0,0,0.04,0.06,0,0.16,0.04,0.06,0,0.18,0,0.04,0,0,0.04,0}
+{0,0,-1.45,0,0,1.571,0,0,0,0.02,0,0,0.15,0.08,0,0.4,0.25,0.08,0,0.6,0,0.05,0,0,0.05,0},
+{1.2,0,-1.42,0,0,1.571,0.06,-0.1,0,-0.05,0.12,0,0.25,0.08,0,0.65,0.78,0.25,0,0.95,0,0.05,0,0,0.05,0},
+{2.5,0,-1.38,0,0,1.571,0.05,0.08,0,0.1,-0.08,0,0.55,0.22,0,0.9,0.95,0.42,0,0.65,0,0.05,0,0,0.05,0},
+{3.8,0,-1.42,0,0,1.571,0.08,0,0,-0.04,0,0,0.45,0.08,0,0.85,0.62,0.2,0,1.05,0,0.05,0,0,0.05,0},
+{5,0,-1.44,0,0,1.571,0.02,0,0,0.16,0,0.06,0.18,0.08,0,0.7,0.22,0.08,0,0.8,0,0.05,0,0,0.05,0},
+{6.2,0,-1.44,0,0,1.571,0.04,0,0,-0.04,0.08,0,0.28,0.08,0,0.85,0.35,0.08,0,0.95,0,0.05,0,0,0.05,0},
+{7.4,0,-1.42,0,0,1.571,0.03,0,0,0.18,0,-0.05,0.2,0.08,0,0.65,0.18,0.08,0,0.65,0,0.05,0,0,0.05,0},
+{8.8,0,-1.38,0,0,1.571,0.07,0,0,-0.06,0,0,0.55,0.08,0,0.85,0.88,0.28,0,0.55,0,0.05,0,0,0.05,0},
+{10.2,0,-1.4,0,0.04,1.571,-0.08,0,0,-0.18,0,0,0.45,0.35,0,1.05,0.45,0.35,0,1.05,0,0.05,0,0,0.05,0},
+{11.6,0,-1.36,0,0,1.571,0.06,0,0,0.02,-0.12,0,0.25,0.08,0,0.7,0.92,0.15,0,0.45,0,0.05,0,0,0.05,0},
+{13,0,-1.32,0,0,1.571,0.05,0,0,-0.04,0,-0.12,0.3,0.08,0,0.8,0.45,0.25,0,0.9,0,0.05,0,0,0.05,0},
+{14.2,0,-1.18,0,0,1.571,0.1,0,0,0,-0.22,0,0.65,0.4,0,0.7,0.85,0.48,0,0.75,0,0.05,0,0,0.05,0},
+{15.6,0,-1.06,0,0,1.571,0.12,0,0,0,0.24,0,0.82,0.45,0,0.65,1.05,0.55,0,0.55,0,0.05,0,0,0.05,0},
+{16.8,1,-0.92,0,0,1.571,0.16,-0.25,0,-0.06,0,0,0.45,0.08,0,0.95,1.52,0.06,0,0.08,0,0.05,0,0,0.05,0},
+{18.2,0,-0.85,0,0,1.571,0.12,0.2,0,0,-0.18,0,1.32,0.08,0,0.2,1.25,0.28,0,0.4,0,0.05,0,0,0.05,0},
+{19.6,0,-0.68,0,0,1.571,0.16,0,0,0.04,0,0,1.05,0.08,0,0.85,1.38,0.22,0,0.25,0,0.05,0,0,0.05,0},
+{21,0,-0.65,0,0,1.571,0.18,0,0,-0.05,0,0,1.15,0.08,0,0.75,1.48,0.15,0,0.12,0,0.05,0,0,0.05,0},
+{21.7,1,-0.68,0,0,1.571,0.05,0,0,-0.1,0,0,0.08,0.08,0,0.25,0.9,0.45,0,0.4,0,0.05,0,0,0.05,0},
+{22.5,1,-1.42,0,0.03,1.571,-0.24,0,0,-0.18,0,0,0.45,0.6,0,0.65,0.45,0.6,0,0.65,0.35,0.05,0.25,-0.28,0.05,0.2},
+{23.8,0,-1.15,0,-0.08,1.28,0.18,-0.35,0,0,0,0,1.22,0.08,0,1.62,1.08,0.08,0,1.72,0.34,0.05,0.25,-0.3,0.05,0.25},
+{25.4,0,-0.92,0,-0.1,1.32,0.2,-0.38,0,0,0,0,1.25,0.08,0,1.65,1.12,0.08,0,1.75,0.38,0.05,0.28,-0.34,0.05,0.28},
+{26.05,0,-0.62,0,-0.1,1.4,0.22,0.28,0,0,0,0,0.95,0.08,0,1.75,1.15,0.08,0,1.75,0.4,0.05,0.3,-0.3,0.05,0.2},
+{26.35,1,-0.24,0,-0.06,1.48,0.26,-0.52,0,0,0,0,1.68,0.08,0,0.04,1.12,0.08,0,1.75,0.44,0.05,0.28,-0.36,0.05,0.14},
+{26.75,0,-0.28,0,-0.08,1.48,0.24,0.35,0,0,0,0,1.15,0.08,0,1.68,0.85,0.08,0,1.78,0,0.05,0,0,0.05,0},
+{27.15,1,-0.18,0,-0.06,1.52,0.28,0.58,0,0,0,0,1.15,0.08,0,1.72,1.74,0.08,0,0.04,0.42,0.05,0.26,-0.34,0.05,0.15},
+{27.9,0,-0.42,0,-0.08,1.36,0.18,-0.22,0,0,0,0,1.24,0.08,0,1.68,1.15,0.08,0,1.72,0.34,0.05,0.26,-0.28,0.05,0.26},
+{28.5,0,-0.38,0,-0.12,1.38,0.22,0,0,0,0,0,1.25,0.08,0,1.7,1.15,0.08,0,1.72,0,0.05,0,0,0.05,0},
+{29.05,1,-0.32,0,-0.48,1.42,0.52,-0.35,0,0.3,0,0,1.25,0.08,0,1.78,1.2,0.08,0,0.25,0.78,0.05,1.02,0.48,0.05,0.92},
+{29.75,0,-0.3,0,-0.2,1.45,0.3,0.48,0,0,0,0,0.65,0.45,0,1.2,1.1,0.08,0,1.7,0,0.05,0,0,0.05,0},
+{30.2,1,-0.18,0,-0.1,1.5,0.28,-0.65,0,0,0,0,1.42,0.35,-0.75,0.58,1.15,0.08,0,1.72,0.45,0.05,0.3,-0.32,0.05,0.2},
+{30.65,0,-0.22,0,-0.08,1.5,0.24,0.42,0,0,0,0,1.15,0.08,0,1.65,0.72,0.08,0,1.75,0,0.05,0,0,0.05,0},
+{31.1,1,-0.1,0,-0.04,1.54,0.28,0.65,0,0,0,0,1.1,0.08,0,1.7,1.76,0.08,0,0.04,0.44,0.05,0.25,-0.34,0.05,0.12},
+{32.3,0,-0.58,0,-0.08,1.34,0.16,-0.28,0,0,0,0,1.24,0.08,0,1.65,1.12,0.08,0,1.7,0.34,0.05,0.24,-0.28,0.05,0.24},
+{33.7,1,-0.52,0,-0.1,1.38,0.16,0,0,0,0,0,1.45,0.1,0,1.75,1.45,0.1,0,1.75,0.34,0.05,0.28,-0.28,0.05,0.28},
+{34.7,1,-0.58,0,-0.06,1.44,-0.22,0.48,0,-0.25,0.42,0,0.85,0.55,0,0.95,0.65,0.45,0,0.85,0,0.05,0,0,0.05,0},
+{35.6,1,-1.18,0,-0.05,1.46,-0.26,0.35,0,-0.18,0,0,0.08,0.08,0,0.25,0.08,0.08,0,0.25,0.38,0.05,0.22,-0.4,0.05,0.34},
+{36.6,0,-0.95,0,-0.08,1.32,0.2,-0.35,0,0,0,0,1.22,0.08,0,1.62,1.12,0.08,0,1.68,0.36,0.05,0.26,-0.28,0.05,0.26},
+{37.5,1,-0.3,0,-0.06,1.48,0.24,-0.48,0,0,0,0,1.68,0.08,0,0.06,1.05,0.08,0,1.72,0.38,0.05,0.24,-0.3,0.05,0.2},
+{38.2,1,-0.32,0,-0.08,1.46,0.14,0.38,0,0,-0.26,0,1.32,0.08,0,1.72,1.38,0.08,0,1.72,0,0.05,0,0,0.05,0},
+{38.9,1,-0.24,0,-0.06,1.52,0.26,0.56,0,0,0,0,1.08,0.08,0,1.72,1.72,0.08,0,0.06,0,0.05,0,0,0.05,0},
+{39.6,1,-0.32,0,-0.08,1.44,-0.14,-0.32,0,-0.18,0.26,0,1.1,0.08,0,1.55,1.05,0.08,0,1.55,0,0.05,0,0,0.05,0},
+{40.4,0,-0.48,0,-0.08,1.36,0.18,-0.28,0,0,0,0,1.2,0.08,0,1.62,1.1,0.08,0,1.68,0,0.05,0,0,0.05,0},
+{41.3,1,-0.42,0,0.06,1.12,-0.24,-0.6,-0.2,0,0,0,1,0.08,0,1.5,0.72,0.45,0,1.25,-0.1,0.05,0.14,1.56,0.28,0.06},
+{42.5,1,-0.58,0,-0.1,1.38,0.16,0,0,0,0,0,1.44,0.1,0,1.75,1.44,0.1,0,1.75,0.36,0.05,0.28,-0.28,0.05,0.28},
+{43.5,0,-0.72,0,-0.12,1.4,0.22,-0.32,0,0,0,0,1.24,0.08,0,1.62,1.05,0.08,0,1.68,0.34,0.05,0.24,-0.28,0.05,0.24},
+{44.3,0,-0.46,0,-0.28,1.46,0.36,0.62,0,0,0,0,1.3,0.08,0,1.55,-0.42,0.25,0,1.2,0.58,0.05,0.72,-0.26,0.05,0.6},
+{44.95,1,-0.12,0,0.18,1.54,-0.18,-0.72,0,-0.14,0,0,0.85,0.08,0,1.55,2.45,0.08,0,0.68,0.28,0.05,0.1,-0.36,0.05,0.1},
+{46.6,0,-0.34,0,-0.04,1.46,0.16,-0.24,0,0,0,0,1.08,0.08,0,1.55,1.28,0.08,0,1.5,0.3,0.05,0.2,-0.24,0.05,0.2},
+{48.2,0,-0.58,0,0,1.571,0.1,0,0,0.1,0,0,0.42,0.08,0,0.85,0.52,0.08,0,0.9,0.14,0.05,0,-0.14,0.05,0},
+{50.6,0,-1.02,0,0,1.571,0.04,0,0,0.03,0,0,0.22,0.08,0,0.4,0.28,0.16,0,0.45,0,0.05,0,0,0.05,0},
+{53.2,0,-1.34,0,0,1.571,0.02,0,0,0,0,0,0.16,0.08,0,0.38,0.18,0.1,0,0.38,0,0.05,0,0,0.05,0},
+{56,0,-1.45,0,0,1.571,0,0,0,0.02,0,0,0.15,0.08,0,0.4,0.25,0.08,0,0.6,0,0.05,0,0,0.05,0}
 }
 
 local ACTOR2_KFS = {
-{0,0,1.65,0,0,-1.571,0,0,0,0.02,0,0,0.04,0.06,0,0.18,0.04,0.06,0,0.16,0,0.04,0,0,0.04,0},
-{1.8,0,1.62,0,0,-1.571,0.03,0,0,0.12,-0.05,0,0.22,0.06,0,0.75,0.18,0.06,0,0.7,0,0.04,0,0,0.04,0},
-{3.4,0,1.6,0,0,-1.571,0.04,0,0,-0.06,0.06,0,0.3,0.06,0,0.85,0.2,0.06,0,0.7,0,0.04,0,0,0.04,0},
-{4.8,0,1.56,0,0,-1.571,0.06,0,0,-0.04,0,0,0.65,0.32,0,0.92,0.72,0.35,0,0.88,0,0.04,0,0,0.04,0},
-{6.8,0,1.58,0,0,-1.571,0.04,0,0,0,0.1,0,0.92,0.28,0,0.65,0.45,0.06,0,0.85,0,0.04,0,0,0.04,0},
-{8.4,0,1.62,0,0,-1.571,0.02,0,0,0.08,0,0,0.25,0.06,0,0.6,0.2,0.06,0,0.55,0,0.04,0,0,0.04,0},
-{10.2,0,1.6,0,0.03,-1.571,-0.06,0,0,-0.14,0,0,0.4,0.25,0,0.95,0.4,0.25,0,0.95,0,0.04,0,0,0.04,0},
-{12.2,0,1.6,0,0,-1.571,0,0,0,0.02,0,0.12,0.12,0.06,0,0.3,0.12,0.06,0,0.3,0,0.04,0,0,0.04,0},
-{13.6,0,1.55,0,0,-1.571,0.04,0,0,-0.04,0,-0.08,0.25,0.06,0,0.75,0.25,0.06,0,0.75,0,0.04,0,0,0.04,0},
-{14.6,0,1.44,0,0,-1.571,0.06,0,0,0,0.28,0,0.4,0.06,0,0.65,0.85,0.35,0,0.7,0,0.04,0,0,0.04,0},
-{16,0,1.32,0,0,-1.571,0.1,0,0,0,-0.26,0,0.98,0.45,0,0.5,0.65,0.06,0,0.8,0,0.04,0,0,0.04,0},
-{17.5,0,1.24,0,0,-1.571,-0.06,0,0,-0.08,0,0,0.55,0.4,0,0.9,0.55,0.4,0,0.9,0,0.04,0,0,0.04,0},
-{19,1,1,0,0,-1.571,0.14,0.24,0,0,0,0,0.6,0.06,0,0.75,1.45,0.1,0,0.12,0,0.04,0,0,0.04,0},
-{20.5,0,0.82,0,0,-1.571,0.16,0,0,0.04,0,0,1.15,0.28,0,0.45,1.25,0.28,0,0.4,0,0.04,0,0,0.04,0},
-{21.8,1,0.72,0,0,-1.571,0.26,0.18,0,0,0,0,1.48,0.22,0,0.08,1.52,0.22,0,0.08,0,0.04,0,0,0.04,0},
-{23,0,1.18,0,0,-1.571,0.1,0,0,0,0,0,0.65,0.35,0,0.8,0.65,0.35,0,0.8,0,0.04,0,0,0.04,0},
-{24.4,0,1.35,0,-0.06,-1.25,0.16,0.35,0,0,0,0,0.98,0.06,0,1.65,1.15,0.06,0,1.55,-0.28,0.04,0.22,0.32,0.04,0.22},
-{25.8,0,1.18,0,-0.08,-1.28,0.18,0.38,0,0,0,0,1.05,0.06,0,1.68,1.2,0.06,0,1.58,-0.3,0.04,0.25,0.34,0.04,0.25},
-{26.6,1,0.88,0,-0.08,-1.35,0.12,0,0,0,0,0,1.35,0.12,0,1.72,1.35,0.12,0,1.72,-0.28,0.04,0.25,0.32,0.04,0.25},
-{27.4,1,0.96,0,-0.08,-1.35,0.04,0,0,-0.08,0,0,1.4,0.06,0,1.75,1.4,0.06,0,1.75,-0.32,0.04,0.28,0.34,0.04,0.28},
-{29.3,1,0.65,0,-0.04,-1.48,0.22,-0.58,0,0,0,0,1,0.06,0,1.6,1.48,0.48,0.65,0.72,-0.25,0.04,0.2,0.38,0.04,0.25},
-{30.5,0,0.85,0,-0.08,-1.36,0.16,0.25,0,0,0,0,1.1,0.06,0,1.6,1.15,0.06,0,1.58,0,0.04,0,0,0.04,0},
-{31.5,1,0.85,0,-0.16,-1.45,0.42,0.28,0,0.28,0,0,0.85,0.06,0,1.4,0.75,0.06,0,1.45,-0.2,0.04,0.35,0.3,0.04,0.35},
-{32.4,1,1.42,0,-0.04,-1.48,-0.24,-0.35,0,-0.28,-0.25,0,0.5,0.5,0,0.7,0.6,0.5,0,0.8,-0.35,0.04,0.25,0.35,0.04,0.2},
-{33.6,0,1.38,0,-0.08,-1.35,0.18,0.35,0,0,0,0,1.05,0.06,0,1.6,1.15,0.06,0,1.55,-0.25,0.04,0.22,0.32,0.04,0.22},
-{34.6,1,0.75,0,-0.05,-1.45,0.22,-0.42,0,0,0,0,1.65,0.06,0,0.1,1,0.06,0,1.65,0,0.04,0,0,0.04,0},
-{35.7,0,0.62,0,0.04,-7.733,0.18,0.62,0,0,0,0,0.85,0.06,0,1.4,1.58,0.52,0,0.15,0,0.04,0,0,0.04,0},
-{37,0,0.95,0,-0.08,-7.733,0.18,0.32,0,0,0,0,1.1,0.06,0,1.6,1.15,0.06,0,1.58,0,0.04,0,0,0.04,0},
-{38,1,0.66,0,-0.08,-7.733,0.15,-0.25,0,0,0.2,0,1.3,0.06,0,1.65,1.35,0.06,0,1.65,0,0.04,0,0,0.04,0},
-{38.8,1,0.62,0,-0.06,-7.733,0.24,0.52,0,0,0,0,0.95,0.06,0,1.65,1.66,0.06,0,0.1,0,0.04,0,0,0.04,0},
-{39.6,1,0.68,0,-0.08,-7.733,0.12,0,0,-0.14,-0.24,0,1.2,0.06,0,1.6,1.25,0.06,0,1.6,0,0.04,0,0,0.04,0},
-{40.5,0,0.82,0,-0.08,-7.633,0.18,0.25,0,0,0,0,1.05,0.06,0,1.6,1.15,0.06,0,1.58,0,0.04,0,0,0.04,0},
-{41.6,1,1.48,0,0.35,-7.683,-0.08,0,0,0,0,0,0.85,0.35,0,1.3,0.85,0.35,0,1.3,0.35,0.04,0.55,0.45,0.04,0.65},
-{42.7,1,0.68,0,-0.05,-7.783,0.26,-0.62,0,0,0,0,0.9,0.06,0,1.55,1.62,0.42,0,0.35,-0.28,0.04,0.2,0.38,0.04,0.2},
-{43.9,0,0.85,0,-0.08,-7.683,0.16,0.2,0,0,0,0,1.05,0.06,0,1.6,1.1,0.06,0,1.55,0,0.04,0,0,0.04,0},
-{44.8,0,0.68,0,-0.08,-7.703,0.15,0,0,0,0,0,1.1,0.06,0,1.5,1.15,0.06,0,1.5,0,0.04,0,0,0.04,0},
-{45.5,1,1.15,0,0.42,-7.763,-0.48,0,0,-0.45,0,0,1.2,0.72,0,0.4,1.2,0.72,0,0.4,0.35,0.04,0.3,-0.2,0.04,0.4},
-{46.8,1,1.92,0,-0.66,-7.803,0.42,0,0,0.45,0,0,0.45,0.06,0,1.1,1.15,0.06,0,0.15,1.15,0.04,1.35,-0.35,0.04,1.48},
-{48.2,0,1.92,0,-0.66,-7.803,0.38,0,0,0.42,0,0,0.45,0.06,0,1.1,1.1,0.06,0,0.15,1.15,0.04,1.35,-0.35,0.04,1.48},
-{50.4,0,1.86,0,-0.18,-7.854,0.22,0,0,0.18,0,0,0.4,0.06,0,0.75,0.4,0.06,0,0.75,0.35,0.04,0.45,-0.1,0.04,0.4},
-{52.8,0,1.74,0,0,-7.854,0.04,0,0,0.04,0,0,0.16,0.06,0,0.3,0.18,0.14,0,0.35,0,0.04,0,0,0.04,0},
-{56,0,1.65,0,0,-7.854,0,0,0,0.02,0,0,0.04,0.06,0,0.18,0.04,0.06,0,0.16,0,0.04,0,0,0.04,0}
+{0,0,1.45,0,0,-1.571,0,0,0,0.02,0,0,0.25,0.08,0,0.6,0.15,0.08,0,0.4,0,0.05,0,0,0.05,0},
+{1.4,0,1.42,0,0,-1.571,0.04,0,0,0.14,-0.06,0,0.28,0.08,0,0.88,0.25,0.08,0,0.85,0,0.05,0,0,0.05,0},
+{2.8,0,1.4,0,0,-1.571,0.04,0,0,-0.06,0.08,0,0.35,0.08,0,0.9,0.22,0.08,0,0.78,0,0.05,0,0,0.05,0},
+{4.4,0,1.36,0,0,-1.571,0.07,0.1,0,-0.04,0,0,0.72,0.32,0,0.9,0.82,0.35,0,0.85,0,0.05,0,0,0.05,0},
+{6,0,1.34,0,0,-1.571,0.05,0,0,0,0.14,0,0.98,0.28,0,0.6,0.55,0.08,0,0.88,0,0.05,0,0,0.05,0},
+{7.6,0,1.38,0,0,-1.571,0.04,0,0,0.08,0,0,0.38,0.08,0,0.72,0.62,0.22,0,0.75,0,0.05,0,0,0.05,0},
+{9,0,1.4,0,0,-1.571,0.02,0,0,0.12,0,0,0.28,0.08,0,0.68,0.24,0.08,0,0.62,0,0.05,0,0,0.05,0},
+{10.3,0,1.4,0,0.04,-1.571,-0.08,0,0,-0.18,0,0,0.42,0.28,0,0.95,0.42,0.28,0,0.95,0,0.05,0,0,0.05,0},
+{11.8,0,1.38,0,0,-1.571,0,0,0,0.04,0,0.14,0.2,0.08,0,0.5,0.2,0.08,0,0.5,0,0.05,0,0,0.05,0},
+{13.2,0,1.32,0,0,-1.571,0.06,0,0,-0.05,0,-0.1,0.35,0.08,0,0.8,0.45,0.08,0,0.85,0,0.05,0,0,0.05,0},
+{14.4,0,1.2,0,0,-1.571,0.08,0,0,0,0.3,0,0.5,0.08,0,0.7,0.9,0.35,0,0.7,0,0.05,0,0,0.05,0},
+{15.8,0,1.08,0,0,-1.571,0.12,0,0,0,-0.28,0,1.05,0.45,0,0.45,0.72,0.08,0,0.8,0,0.05,0,0,0.05,0},
+{17,0,1.02,0,0,-1.571,-0.06,0,0,-0.1,0,0,0.6,0.42,0,0.95,0.6,0.42,0,0.95,0,0.05,0,0,0.05,0},
+{18.4,1,0.82,0,0,-1.571,0.16,0.28,0,0,0,0,0.68,0.08,0,0.75,1.5,0.08,0,0.1,0,0.05,0,0,0.05,0},
+{19.8,0,0.68,0,0,-1.571,0.18,0,0,0.04,0,0,1.22,0.28,0,0.4,1.32,0.28,0,0.35,0,0.05,0,0,0.05,0},
+{21.1,0,0.68,0,0,-1.571,0.06,0,0,0,0,0,0.6,0.08,0,1.45,0.6,0.08,0,1.45,0,0.05,0,0,0.05,0},
+{21.7,1,0.22,0,0,-1.571,0.3,0.16,0,0,0,0,1.58,0.18,0,0.06,1.62,0.18,0,0.06,0,0.05,0,0,0.05,0},
+{22.7,0,0.92,0,0,-1.571,0.1,0,0,0,0,0,0.75,0.35,0,0.8,0.75,0.35,0,0.8,0,0.05,0,0,0.05,0},
+{23.8,0,1.15,0,-0.08,-1.28,0.18,0.35,0,0,0,0,1.08,0.08,0,1.72,1.22,0.08,0,1.62,-0.3,0.05,0.25,0.34,0.05,0.25},
+{25.4,0,0.92,0,-0.1,-1.32,0.2,0.38,0,0,0,0,1.12,0.08,0,1.75,1.25,0.08,0,1.65,-0.34,0.05,0.28,0.38,0.05,0.28},
+{26.35,1,0.44,0,-0.1,-1.38,0.14,0,0,0,0,0,1.44,0.1,0,1.78,1.44,0.1,0,1.78,-0.3,0.05,0.28,0.34,0.05,0.28},
+{27.15,1,0.54,0,-0.1,-1.38,0.04,0,0,-0.08,0,0,1.48,0.08,0,1.8,1.48,0.08,0,1.8,-0.34,0.05,0.3,0.36,0.05,0.3},
+{28.4,0,0.48,0,-0.08,-1.42,0.18,0.45,0,0,0,0,0.08,0.08,0,0.25,0.7,0.45,0,1.2,0,0.05,0,0,0.05,0},
+{29.05,1,0.32,0,-0.04,-1.5,0.24,-0.62,0,0,0,0,1.05,0.08,0,1.68,1.56,0.42,0.72,0.62,-0.26,0.05,0.22,0.4,0.05,0.25},
+{30.22,1,0.46,0,-0.18,-1.46,0.48,0.32,0,0.32,0,0,0.9,0.08,0,1.45,0.8,0.08,0,1.5,-0.22,0.05,0.38,0.32,0.05,0.38},
+{31.12,1,0.56,0,-0.04,-1.5,-0.32,-0.4,0,-0.38,-0.28,0,0.55,0.55,0,0.72,0.62,0.55,0,0.8,-0.38,0.05,0.28,0.38,0.05,0.22},
+{32.3,0,1.08,0,-0.08,-1.36,0.2,0.36,0,0,0,0,1.12,0.08,0,1.65,1.22,0.08,0,1.6,-0.26,0.05,0.24,0.34,0.05,0.24},
+{33.7,1,0.2,0,-0.06,-1.48,0.24,-0.48,0,0,0,0,1.68,0.08,0,0.06,1.05,0.08,0,1.7,-0.3,0.05,0.22,0.42,0.05,0.26},
+{34.7,0,0.14,0,0.04,-7.763,0.2,0.68,0,0,0,0,0.9,0.08,0,1.45,1.62,0.46,0,0.1,0,0.05,0,0,0.05,0},
+{36.4,0,0.52,0,-0.08,-7.683,0.2,0.35,0,0,0,0,1.14,0.08,0,1.65,1.2,0.08,0,1.62,0,0.05,0,0,0.05,0},
+{37.5,1,0.34,0,-0.08,-7.743,0.14,-0.28,0,0,0.24,0,1.38,0.08,0,1.72,1.4,0.08,0,1.72,0,0.05,0,0,0.05,0},
+{38.2,1,0.26,0,-0.06,-7.783,0.26,0.55,0,0,0,0,1,0.08,0,1.7,1.7,0.08,0,0.06,0,0.05,0,0,0.05,0},
+{38.9,1,0.4,0,-0.08,-7.743,-0.1,-0.2,0,-0.18,-0.28,0,1.25,0.08,0,1.65,1.25,0.08,0,1.65,0,0.05,0,0,0.05,0},
+{39.6,1,0.28,0,-0.06,-7.783,0.26,-0.52,0,0,0,0,1.68,0.08,0,0.08,1.05,0.08,0,1.7,0,0.05,0,0,0.05,0},
+{40.4,0,0.52,0,-0.08,-7.663,0.18,0.28,0,0,0,0,1.1,0.08,0,1.62,1.18,0.08,0,1.6,0,0.05,0,0,0.05,0},
+{41.35,1,0.92,0,0.22,-7.723,-0.24,0.38,0,0,0,0,0.9,0.45,0,1.3,0.9,0.45,0,1.3,0.35,0.05,0.55,0.45,0.05,0.65},
+{42.5,1,0.18,0,-0.06,-7.803,0.28,-0.66,0,0,0,0,0.95,0.08,0,1.6,1.68,0.35,0,0.28,-0.3,0.05,0.22,0.42,0.05,0.22},
+{43.6,0,0.48,0,-0.08,-7.703,0.18,0.24,0,0,0,0,1.1,0.08,0,1.62,1.15,0.08,0,1.6,0,0.05,0,0,0.05,0},
+{44.65,0,0.44,0,-0.08,-7.743,0.16,0,0,0,0,0,1.15,0.08,0,1.55,1.2,0.08,0,0.25,-0.25,0.05,0,0.32,0.05,0},
+{45.05,1,0.62,0,0.44,-7.783,-0.52,0,0,-0.52,0,0,1.25,0.78,0,0.35,1.25,0.78,0,0.35,0.38,0.05,0.32,-0.2,0.05,0.45},
+{46.5,1,1.58,0,-0.66,-7.803,0.44,0,0,0.48,0,0,0.5,0.08,0,1.15,1.18,0.08,0,0.14,1.18,0.05,1.38,-0.36,0.05,1.5},
+{48,0,1.58,0,-0.66,-7.803,0.38,0,0,0.42,0,0,0.48,0.08,0,1.12,1.12,0.08,0,0.15,1.15,0.05,1.35,-0.35,0.05,1.48},
+{50.4,0,1.54,0,-0.18,-7.854,0.22,0,0,0.18,0,0,0.42,0.08,0,0.78,0.42,0.08,0,0.78,0.35,0.05,0.45,-0.1,0.05,0.4},
+{53,0,1.48,0,0,-7.854,0.04,0,0,0.04,0,0,0.2,0.08,0,0.42,0.2,0.12,0,0.42,0,0.05,0,0,0.05,0},
+{56,0,1.45,0,0,-7.854,0,0,0,0.02,0,0,0.25,0.08,0,0.6,0.15,0.08,0,0.4,0,0.05,0,0,0.05,0}
 }
 
 local CAM_KFS = {
-{0,0,2.25,6.7,0,1.45,0},
-{5,-1.4,2.15,5.9,0.2,1.55,0},
-{10.5,1.5,2.15,5.8,-0.2,1.55,0},
-{14,0.2,2.1,5.5,0,1.5,0},
-{16.5,2.2,1.95,4.1,-0.4,1.58,0},
-{19.5,-2.1,1.95,3.9,0.25,1.58,0},
-{22.4,0.1,1.85,4.6,-0.15,1.45,0},
-{25.5,0,1.9,5.3,0,1.38,0},
-{27.5,1.8,1.85,4.5,0,1.4,0},
-{30.2,-1.8,1.75,4.3,0,1.3,0},
-{33.2,2.4,1.9,4.2,0.3,1.35,0},
-{36.2,0.2,2.1,5.1,-0.2,1.4,0},
-{39.2,-2.7,2.05,4,0,1.42,0},
-{42.2,2.5,2.15,4.6,0.1,1.45,0},
-{45.2,-2.35,1.42,3.7,0.35,1.55,0},
-{47.6,2.55,1.35,3.9,0.7,1.05,0},
-{51.5,0.8,2.2,5.8,0.2,1.4,0},
-{56,0,2.25,6.7,0,1.45,0}
+{0,1,2.25,2.25,2.35,-1.38,2.22,0},
+{4.3,0,2.05,2.28,2.15,-1.38,2.22,0},
+{4.4,1,-2.15,2.25,2.35,1.35,2.22,0},
+{8.5,0,-1.95,2.28,2.1,1.35,2.22,0},
+{8.6,1,0.65,2.05,3.25,-1.35,2.18,0},
+{11.3,0,0.5,2.1,3.05,-1.35,2.18,0},
+{11.4,1,-0.6,2.12,2.95,1.32,2.22,0},
+{13.9,0,-0.45,2.15,2.75,1.28,2.2,0},
+{14,1,1.35,1.85,2.4,-0.95,2.15,0},
+{17.7,0,1.05,1.92,2.15,-0.88,2.15,0},
+{17.8,1,-1.25,1.88,2.25,0.85,2.15,0},
+{21.2,0,-0.95,1.92,2,0.68,2.15,0},
+{21.3,1,-0.35,1.72,4.3,-0.85,1.75,0},
+{23.6,0,-0.25,1.65,4.45,-0.55,1.65,0},
+{25.9,0,0.2,1.62,4.1,0.1,1.58,0},
+{26,1,-1.65,1.9,2.25,0.46,1.75,0},
+{28.3,0,-1.45,1.85,2.45,0.45,1.72,0},
+{28.4,1,1.55,1.38,2.55,-0.22,1.55,0},
+{30.1,0,0.95,1.48,2.85,0.35,1.68,0},
+{31.7,0,0.45,1.75,3.25,0.65,1.82,0},
+{31.8,1,1.85,1.9,2.4,-0.55,1.72,0},
+{34.8,0,1.35,1.82,2.95,-0.75,1.72,0},
+{36.7,0,0.95,1.75,3.35,-0.9,1.68,0},
+{36.8,1,-1.85,1.75,2.7,0.1,1.75,0},
+{38.8,0,0.1,1.68,3.15,0,1.75,0},
+{40.7,0,1.95,1.78,2.65,-0.15,1.72,0},
+{40.8,1,-0.15,1.15,3.65,0.25,1.65,0},
+{43.7,0,1.25,1.55,3.2,-0.55,1.65,0},
+{43.8,1,-1.55,1.15,2.45,0.35,1.78,0},
+{45.4,0,-1.25,1.35,2.75,0.65,1.95,0},
+{46.2,1,0.35,1.12,2.85,1.55,1.05,0},
+{47.9,0,0.55,1.18,2.95,1.55,1.05,0},
+{48,1,-0.65,1.65,3.6,1.45,1.4,0},
+{52,0,1.45,2.15,3.2,-1.1,1.85,0},
+{55.9,0,2.25,2.25,2.35,-1.38,2.22,0}
 }
+
+local IMPACTS = {
+{21.7,5,1,-0.25,1.65,0,0.08},
+{26.35,2,1,0.28,1.88,0,0.06},
+{27.15,2,1,0.34,1.9,0,0.08},
+{29.05,1,0,-0.2,2.08,0,0},
+{30.2,3,2,0.32,1.48,0,0.12},
+{31.1,4,3,0.42,2.12,0,0.18},
+{33.7,2,1,-0.36,1.88,0,0.07},
+{34.7,4,3,-0.46,2.05,0,0.18},
+{37.5,2,1,0.18,1.88,0,0.06},
+{38.2,2,1,-0.18,1.9,0,0.06},
+{38.9,3,2,0.26,2.08,0,0.13},
+{39.6,3,2,-0.2,2.06,0,0.13},
+{41.3,3,2,0.45,1.72,0,0.15},
+{42.5,2,1,-0.4,1.88,0,0.1},
+{44.95,4,3,0.44,2.25,0,0.28}
+}
+
+local SOUND_IDS = {
+	[1] = "rbxassetid://12222200",
+	[2] = "rbxassetid://9114221580",
+	[3] = "rbxassetid://3932505023",
+	[4] = "rbxassetid://3932506183",
+	[5] = "rbxassetid://9114221735",
+}
+
+local function playCombatSound(sndCode)
+	local snd = Instance.new("Sound")
+	snd.SoundId = SOUND_IDS[sndCode] or SOUND_IDS[3]
+	snd.Volume = (sndCode == 4) and 1.0 or (sndCode == 1 and 0.45 or 0.8)
+	snd.PlaybackSpeed = 0.92 + math.random() * 0.16
+	snd.Parent = SoundService
+	snd:Play()
+	task.delay(1.5, function()
+		if snd and snd.Parent then snd:Destroy() end
+	end)
+end
+
+local function spawnImpactVfx(worldPos, vfxKind)
+	if vfxKind == 0 then return end
+	local color = (vfxKind == 1) and Color3.fromRGB(147, 197, 253)
+		or ((vfxKind == 3) and Color3.fromRGB(251, 191, 36) or Color3.fromRGB(254, 243, 199))
+
+	local holder = Instance.new("Part")
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanTouch = false
+	holder.CanQuery = false
+	holder.Transparency = 1
+	holder.Size = Vector3.new(0.2, 0.2, 0.2)
+	holder.Position = worldPos
+	holder.Parent = IllusionFolder
+
+	local ring = Instance.new("Part")
+	ring.Shape = Enum.PartType.Ball
+	ring.Material = Enum.Material.Neon
+	ring.Color = color
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanTouch = false
+	ring.CanQuery = false
+	ring.Size = Vector3.new(0.4, 0.4, 0.4)
+	ring.Transparency = 0.25
+	ring.CFrame = CFrame.new(worldPos)
+	ring.Parent = IllusionFolder
+
+	local endSize = (vfxKind == 3) and Vector3.new(4.2, 4.2, 4.2) or Vector3.new(2.5, 2.5, 2.5)
+	TweenService:Create(ring, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = endSize,
+		Transparency = 1,
+	}):Play()
+
+	local pe = Instance.new("ParticleEmitter")
+	pe.Color = ColorSequence.new(color)
+	pe.LightEmission = 0.85
+	pe.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, vfxKind == 3 and 0.45 or 0.28),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	pe.Lifetime = NumberRange.new(0.18, 0.32)
+	pe.Speed = NumberRange.new(10, vfxKind == 3 and 24 or 15)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Rate = 0
+	pe.Parent = holder
+	pe:Emit(vfxKind == 3 and 18 or 10)
+
+	task.delay(0.5, function()
+		if ring and ring.Parent then ring:Destroy() end
+		if holder and holder.Parent then holder:Destroy() end
+	end)
+end
 
 local function lerpNum(a, b, u)
 	return a + (b - a) * u
@@ -188,22 +313,39 @@ local function sampleCam(rawT)
 	end
 	local k0 = CAM_KFS[idx]
 	local k1 = CAM_KFS[math.min(idx + 1, #CAM_KFS)]
+	if k1[2] == 1 then
+		return idx, (k0[2] == 1),
+			Vector3.new(k0[3], k0[4], k0[5]) * STUD_SCALE,
+			Vector3.new(k0[6], k0[7], k0[8]) * STUD_SCALE
+	end
 	local span = math.max(0.0001, k1[1] - k0[1])
 	local rawU = math.clamp((t - k0[1]) / span, 0, 1)
 	local u = rawU * rawU * (3 - 2 * rawU)
-	return Vector3.new(lerpNum(k0[2], k1[2], u), lerpNum(k0[3], k1[3], u), lerpNum(k0[4], k1[4], u)) * STUD_SCALE,
-		Vector3.new(lerpNum(k0[5], k1[5], u), lerpNum(k0[6], k1[6], u), lerpNum(k0[7], k1[7], u)) * STUD_SCALE
+	return idx, (k0[2] == 1),
+		Vector3.new(lerpNum(k0[3], k1[3], u), lerpNum(k0[4], k1[4], u), lerpNum(k0[5], k1[5], u)) * STUD_SCALE,
+		Vector3.new(lerpNum(k0[6], k1[6], u), lerpNum(k0[7], k1[7], u), lerpNum(k0[8], k1[8], u)) * STUD_SCALE
 end
 
 local actorModels = {}
 local actorJoints = {}
 local savedRootAnchored = {}
 local savedAnimateDisabled = {}
+local savedPlayerGuis = {}
 local savedCamType = nil
 local runConn = nil
+local keyConn = nil
+local MainFrame = nil
 
 local function collectActorRig(model)
 	local hum = model:FindFirstChildOfClass("Humanoid")
+	if hum then
+		local animator = hum:FindFirstChildOfClass("Animator")
+		if animator then
+			for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
+				pcall(function() tr:Stop(0) end)
+			end
+		end
+	end
 	local isR15 = hum and (hum.RigType == Enum.HumanoidRigType.R15) or false
 	local motors = {}
 	local baseC0 = {}
@@ -288,6 +430,39 @@ local function applyPoseToActor(rig, p, stageOrigin)
 	end
 end
 
+local function clearScreenUi()
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+	end)
+	local pg = LocalPlayer:FindFirstChild("PlayerGui")
+	if pg then
+		for _, g in ipairs(pg:GetChildren()) do
+			if g:IsA("ScreenGui") and g.Name ~= GUI_NAME and g.Enabled then
+				savedPlayerGuis[g] = true
+				g.Enabled = false
+			end
+		end
+	end
+	if MainFrame then
+		MainFrame.Visible = false
+	end
+end
+
+local function restoreScreenUi()
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
+	end)
+	for g, wasOn in pairs(savedPlayerGuis) do
+		if g and g.Parent and wasOn then
+			g.Enabled = true
+		end
+	end
+	table.clear(savedPlayerGuis)
+	if MainFrame then
+		MainFrame.Visible = true
+	end
+end
+
 local function restoreCamera()
 	local cam = workspace.CurrentCamera
 	if cam and savedCamType then
@@ -303,6 +478,7 @@ local function stopStory()
 		runConn = nil
 	end
 	restoreCamera()
+	restoreScreenUi()
 
 	for _, rig in ipairs(actorJoints) do
 		if rig.model and rig.model.Parent then
@@ -405,7 +581,7 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 safeParentGui(ScreenGui)
 
-local MainFrame = Instance.new("Frame")
+MainFrame = Instance.new("Frame")
 MainFrame.Name = "PortableFrame"
 MainFrame.Size = UDim2.new(0, 276, 0, 356)
 MainFrame.Position = UDim2.new(0, 24, 0.5, -178)
@@ -430,9 +606,9 @@ TitleLabel.Size = UDim2.new(1, -66, 1, 0)
 TitleLabel.Position = UDim2.new(0, 10, 0, 0)
 TitleLabel.BackgroundTransparency = 1
 TitleLabel.Font = Enum.Font.GothamBold
-TitleLabel.Text = "PhantomRig · 2P Story"
+TitleLabel.Text = "PhantomRig · กด M เปิด/ปิด"
 TitleLabel.TextColor3 = Color3.fromRGB(241, 245, 249)
-TitleLabel.TextSize = 13
+TitleLabel.TextSize = 12
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = TopBar
 
@@ -543,16 +719,16 @@ SelfBtn.TextSize = 11
 SelfBtn.Parent = Body
 Instance.new("UICorner", SelfBtn).CornerRadius = UDim.new(0, 6)
 
-makeLabel("ความเร็วเนื้อเรื่อง / มุมกล้องซินีมาติก", 150)
-local SpeedBox = makeInput("ความเร็ว (1.0)", tostring(State.Speed), 168)
-SpeedBox.Size = UDim2.new(0.36, 0, 0, 28)
+makeLabel("ความเร็ว / มุมกล้องเนื้อเรื่อง", 150)
+local SpeedBox = makeInput("1.0", tostring(State.Speed), 168)
+SpeedBox.Size = UDim2.new(0.32, 0, 0, 28)
 
 local CamBtn = Instance.new("TextButton")
-CamBtn.Size = UDim2.new(0.61, 0, 0, 28)
-CamBtn.Position = UDim2.new(0.39, 0, 0, 168)
+CamBtn.Size = UDim2.new(0.65, 0, 0, 28)
+CamBtn.Position = UDim2.new(0.35, 0, 0, 168)
 CamBtn.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
 CamBtn.Font = Enum.Font.GothamMedium
-CamBtn.Text = State.CinematicCam and "กล้องซินีมาติก: เปิด" or "กล้องซินีมาติก: ปิด"
+CamBtn.Text = State.CinematicCam and "กล้องเนื้อเรื่อง: เปิด" or "กล้องอิสระ"
 CamBtn.TextColor3 = State.CinematicCam and Color3.fromRGB(110, 231, 183) or Color3.fromRGB(203, 213, 225)
 CamBtn.TextSize = 11
 CamBtn.Parent = Body
@@ -563,7 +739,7 @@ StatusLabel.Size = UDim2.new(1, 0, 0, 20)
 StatusLabel.Position = UDim2.new(0, 0, 0, 206)
 StatusLabel.BackgroundTransparency = 1
 StatusLabel.Font = Enum.Font.Gotham
-StatusLabel.Text = "พร้อมรันเนื้อเรื่อง 2 คน (56 วิ)"
+StatusLabel.Text = "กดรันเพื่อซ่อนเมนูและเริ่มเนื้อเรื่อง 56 วิ"
 StatusLabel.TextColor3 = Color3.fromRGB(148, 163, 184)
 StatusLabel.TextSize = 11
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -574,9 +750,9 @@ RunBtn.Size = UDim2.new(1, 0, 0, 38)
 RunBtn.Position = UDim2.new(0, 0, 0, 232)
 RunBtn.BackgroundColor3 = Color3.fromRGB(22, 163, 74)
 RunBtn.Font = Enum.Font.GothamBold
-RunBtn.Text = "▶ รันเนื้อเรื่อง (56 วิ)"
+RunBtn.Text = "▶ รันเนื้อเรื่อง (ซ่อนเมนูอัตโนมัติ)"
 RunBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-RunBtn.TextSize = 13
+RunBtn.TextSize = 12
 RunBtn.Parent = Body
 Instance.new("UICorner", RunBtn).CornerRadius = UDim.new(0, 8)
 
@@ -585,7 +761,7 @@ StopBtn.Size = UDim2.new(1, 0, 0, 28)
 StopBtn.Position = UDim2.new(0, 0, 0, 276)
 StopBtn.BackgroundColor3 = Color3.fromRGB(51, 65, 85)
 StopBtn.Font = Enum.Font.GothamMedium
-StopBtn.Text = "หยุด / คืนค่ากล้องและตัวละคร"
+StopBtn.Text = "หยุด / คืนค่าหน้าจอ"
 StopBtn.TextColor3 = Color3.fromRGB(226, 232, 240)
 StopBtn.TextSize = 11
 StopBtn.Parent = Body
@@ -600,6 +776,10 @@ MinBtn.MouseButton1Click:Connect(function()
 end)
 
 CloseBtn.MouseButton1Click:Connect(function()
+	if keyConn then
+		keyConn:Disconnect()
+		keyConn = nil
+	end
 	stopStory()
 	IllusionFolder:Destroy()
 	ScreenGui:Destroy()
@@ -612,7 +792,7 @@ end)
 
 CamBtn.MouseButton1Click:Connect(function()
 	State.CinematicCam = not State.CinematicCam
-	CamBtn.Text = State.CinematicCam and "กล้องซินีมาติก: เปิด" or "กล้องซินีมาติก: ปิด"
+	CamBtn.Text = State.CinematicCam and "กล้องเนื้อเรื่อง: เปิด" or "กล้องอิสระ"
 	CamBtn.TextColor3 = State.CinematicCam and Color3.fromRGB(110, 231, 183) or Color3.fromRGB(203, 213, 225)
 	if not State.CinematicCam then
 		restoreCamera()
@@ -624,112 +804,161 @@ end)
 
 StopBtn.MouseButton1Click:Connect(function()
 	stopStory()
-	StatusLabel.Text = "หยุดเนื้อเรื่องและคืนค่ากล้องแล้ว"
+	StatusLabel.Text = "หยุดเนื้อเรื่องและคืนค่าหน้าจอแล้ว"
 	StatusLabel.TextColor3 = Color3.fromRGB(148, 163, 184)
 end)
 
-RunBtn.MouseButton1Click:Connect(function()
-	stopStory()
-	State.Actor1Name = Actor1Box.Text
-	State.Actor2Name = Actor2Box.Text
-	State.Speed = math.clamp(tonumber(SpeedBox.Text) or 1, 0.25, 3)
-
-	StatusLabel.Text = "กำลังดึงอวาต้า 2 ตัวละคร..."
-	StatusLabel.TextColor3 = Color3.fromRGB(250, 204, 21)
-
-	local m1 = nil
-	if State.Actor1IsSelf and LocalPlayer.Character then
-		m1 = LocalPlayer.Character
-		local r1 = m1:FindFirstChild("HumanoidRootPart")
-		if r1 then
-			savedRootAnchored[r1] = r1.Anchored
-			r1.Anchored = true
-		end
-		local animScr = m1:FindFirstChild("Animate")
-		if animScr and animScr:IsA("LocalScript") then
-			savedAnimateDisabled[animScr] = animScr.Disabled
-			animScr.Disabled = true
-		end
-	else
-		local uid1, err1 = resolveUserId(State.Actor1Name)
-		if not uid1 then
-			StatusLabel.Text = "คนที่ 1: " .. (err1 or "ไม่พบชื่อ")
-			StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
-			return
-		end
-		local spawned1, sErr1 = spawnIllusionActor(uid1, "Illusion_Actor1")
-		if not spawned1 then
-			StatusLabel.Text = sErr1 or "สร้างคนที่ 1 ไม่ได้"
-			StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
-			return
-		end
-		m1 = spawned1
-	end
-
-	local uid2, err2 = resolveUserId(State.Actor2Name)
-	if not uid2 then
-		stopStory()
-		StatusLabel.Text = "คนที่ 2: " .. (err2 or "ไม่พบชื่อ")
-		StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
-		return
-	end
-	local m2, sErr2 = spawnIllusionActor(uid2, "Illusion_Actor2")
-	if not m2 then
-		stopStory()
-		StatusLabel.Text = sErr2 or "สร้างคนที่ 2 ไม่ได้"
-		StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
-		return
-	end
-
-	local rig1 = collectActorRig(m1)
-	local rig2 = collectActorRig(m2)
-	table.insert(actorJoints, rig1)
-	table.insert(actorJoints, rig2)
-
-	local myChar = LocalPlayer.Character
-	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-	local anchorCF = myRoot and myRoot.CFrame or CFrame.new(0, 5, 0)
-	local stageOrigin = CFrame.new(anchorCF.Position - Vector3.new(0, 3, 0)) * (State.Actor1IsSelf and anchorCF.Rotation or (anchorCF.Rotation * CFrame.new(0, 0, -10)).Rotation)
-	if not State.Actor1IsSelf and myRoot then
-		local forwardPos = myRoot.Position + myRoot.CFrame.LookVector * 10 - Vector3.new(0, 3, 0)
-		stageOrigin = CFrame.lookAt(forwardPos, myRoot.Position - Vector3.new(0, 3, 0))
-	end
-
-	local cam = workspace.CurrentCamera
-	if State.CinematicCam and cam then
-		savedCamType = cam.CameraType
-		cam.CameraType = Enum.CameraType.Scriptable
-	end
-
-	State.IsRunning = true
-	local storyElapsed = 0
-
-	runConn = RunService.RenderStepped:Connect(function(dt)
-		if not State.IsRunning then return end
-		storyElapsed = (storyElapsed + dt * State.Speed) % STORY_DURATION
-
-		local p1 = samplePose(ACTOR1_KFS, storyElapsed)
-		local p2 = samplePose(ACTOR2_KFS, storyElapsed)
-		applyPoseToActor(rig1, p1, stageOrigin)
-		applyPoseToActor(rig2, p2, stageOrigin)
-
-		if State.CinematicCam and cam then
-			local localCamPos, localCamLook = sampleCam(storyElapsed)
-			local worldCamPos = stageOrigin * localCamPos
-			local worldCamLook = stageOrigin * localCamLook
-			local targetCF = CFrame.lookAt(worldCamPos, worldCamLook)
-			cam.CFrame = cam.CFrame:Lerp(targetCF, math.clamp(dt * 6.5, 0, 1))
-		end
-
-		if storyElapsed < 14 then
-			StatusLabel.Text = string.format("ช่วงคุยกัน (%ds / 56s)", math.floor(storyElapsed))
-		elseif storyElapsed < 26 then
-			StatusLabel.Text = string.format("เริ่มทะเลาะกัน (%ds / 56s)", math.floor(storyElapsed))
-		elseif storyElapsed < 48 then
-			StatusLabel.Text = string.format("ต่อสู้หมัดเปล่า (%ds / 56s)", math.floor(storyElapsed))
+keyConn = UserInputService.InputBegan:Connect(function(input, gp)
+	if gp then return end
+	if input.KeyCode == Enum.KeyCode.M or input.KeyCode == Enum.KeyCode.RightControl then
+		if MainFrame.Visible then
+			MainFrame.Visible = false
 		else
-			StatusLabel.Text = string.format("ตั้งหลักวนลูป (%ds / 56s)", math.floor(storyElapsed))
+			restoreScreenUi()
+			if State.IsRunning then
+				stopStory()
+				StatusLabel.Text = "หยุดชั่วคราว (กดปุ่มเขียวเพื่อรันใหม่)"
+				StatusLabel.TextColor3 = Color3.fromRGB(148, 163, 184)
+			end
 		end
-		StatusLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
+	end
+end)
+
+local isLoadingRun = false
+
+RunBtn.MouseButton1Click:Connect(function()
+	if isLoadingRun then return end
+	isLoadingRun = true
+
+	task.spawn(function()
+		stopStory()
+		State.Actor1Name = Actor1Box.Text
+		State.Actor2Name = Actor2Box.Text
+		State.Speed = math.clamp(tonumber(SpeedBox.Text) or 1, 0.25, 3)
+
+		StatusLabel.Text = "กำลังดึงอวาต้า 2 คน..."
+		StatusLabel.TextColor3 = Color3.fromRGB(250, 204, 21)
+
+		local m1 = nil
+		if State.Actor1IsSelf and LocalPlayer.Character then
+			m1 = LocalPlayer.Character
+			local r1 = m1:FindFirstChild("HumanoidRootPart")
+			if r1 then
+				savedRootAnchored[r1] = r1.Anchored
+				r1.Anchored = true
+			end
+			local animScr = m1:FindFirstChild("Animate")
+			if animScr and animScr:IsA("LocalScript") then
+				savedAnimateDisabled[animScr] = animScr.Disabled
+				animScr.Disabled = true
+			end
+		else
+			local uid1, err1 = resolveUserId(State.Actor1Name)
+			if not uid1 then
+				StatusLabel.Text = "คนที่ 1: " .. (err1 or "ไม่พบชื่อ")
+				StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
+				isLoadingRun = false
+				return
+			end
+			local spawned1, sErr1 = spawnIllusionActor(uid1, "Illusion_Actor1")
+			if not spawned1 then
+				StatusLabel.Text = sErr1 or "สร้างคนที่ 1 ไม่ได้"
+				StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
+				isLoadingRun = false
+				return
+			end
+			m1 = spawned1
+		end
+
+		local uid2, err2 = resolveUserId(State.Actor2Name)
+		if not uid2 then
+			stopStory()
+			StatusLabel.Text = "คนที่ 2: " .. (err2 or "ไม่พบชื่อ")
+			StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
+			isLoadingRun = false
+			return
+		end
+		local m2, sErr2 = spawnIllusionActor(uid2, "Illusion_Actor2")
+		if not m2 then
+			stopStory()
+			StatusLabel.Text = sErr2 or "สร้างคนที่ 2 ไม่ได้"
+			StatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
+			isLoadingRun = false
+			return
+		end
+
+		local rig1 = collectActorRig(m1)
+		local rig2 = collectActorRig(m2)
+		table.insert(actorJoints, rig1)
+		table.insert(actorJoints, rig2)
+
+		local myChar = LocalPlayer.Character
+		local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+		local anchorCF = myRoot and myRoot.CFrame or CFrame.new(0, 5, 0)
+		local floorY = anchorCF.Position.Y - 3
+		local stagePos = State.Actor1IsSelf
+			and Vector3.new(anchorCF.Position.X, floorY, anchorCF.Position.Z) + anchorCF.RightVector * 3.6
+			or Vector3.new(anchorCF.Position.X, floorY, anchorCF.Position.Z) + anchorCF.LookVector * 12
+		local stageOrigin = CFrame.new(stagePos) * anchorCF.Rotation
+
+		local cam = workspace.CurrentCamera
+		if State.CinematicCam and cam then
+			savedCamType = cam.CameraType
+			cam.CameraType = Enum.CameraType.Scriptable
+		end
+
+		if State.HideMenusOnPlay then
+			clearScreenUi()
+		end
+
+		State.IsRunning = true
+		isLoadingRun = false
+		local storyElapsed = 0
+		local lastShotIndex = -1
+		local shakePower = 0
+
+		runConn = RunService.RenderStepped:Connect(function(dt)
+			if not State.IsRunning then return end
+			local prevT = storyElapsed
+			storyElapsed = (storyElapsed + dt * State.Speed) % STORY_DURATION
+
+			for _, ev in ipairs(IMPACTS) do
+				local evT = ev[1]
+				local hit = (storyElapsed >= prevT) and (evT > prevT and evT <= storyElapsed) or (evT > prevT or evT <= storyElapsed)
+				if hit then
+					playCombatSound(ev[2])
+					if ev[3] > 0 then
+						local impactWorld = stageOrigin * (Vector3.new(ev[4], ev[5], ev[6]) * STUD_SCALE)
+						spawnImpactVfx(impactWorld, ev[3])
+					end
+					if ev[7] > 0 then
+						shakePower = math.max(shakePower, ev[7])
+					end
+				end
+			end
+
+			local p1 = samplePose(ACTOR1_KFS, storyElapsed)
+			local p2 = samplePose(ACTOR2_KFS, storyElapsed)
+			applyPoseToActor(rig1, p1, stageOrigin)
+			applyPoseToActor(rig2, p2, stageOrigin)
+
+			if State.CinematicCam and cam then
+				local shotIdx, isCut, localCamPos, localCamLook = sampleCam(storyElapsed)
+				local worldCamPos = stageOrigin * localCamPos
+				local worldCamLook = stageOrigin * localCamLook
+				local targetCF = CFrame.lookAt(worldCamPos, worldCamLook)
+				if shotIdx ~= lastShotIndex and isCut then
+					cam.CFrame = targetCF
+				else
+					cam.CFrame = cam.CFrame:Lerp(targetCF, math.clamp(dt * 7.5, 0, 1))
+				end
+				lastShotIndex = shotIdx
+
+				if shakePower > 0.005 then
+					cam.CFrame = cam.CFrame * CFrame.new((math.random() - 0.5) * shakePower * 1.4, (math.random() - 0.5) * shakePower * 1.4, 0)
+					shakePower = shakePower * math.exp(-16 * dt)
+				end
+			end
+		end)
 	end)
 end)
